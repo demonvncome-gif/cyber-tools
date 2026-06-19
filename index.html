@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Dev Tools · Cyber</title>
+  <!-- Font & Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* ===== GLOBAL RESET & DARK THEME ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Fira Code', monospace, system-ui, -apple-system;
+    }
+    body {
+      background: #0b0e14;
+      color: #d0d9e6;
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .app-wrapper {
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    /* === CYBER HEADER === */
+    .cyber-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0 20px;
+      border-bottom: 1px solid #1f2a36;
+      margin-bottom: 28px;
+    }
+    .cyber-header h1 {
+      font-size: 1.6rem;
+      font-weight: 500;
+      letter-spacing: 1px;
+      background: linear-gradient(135deg, #a3f0bf, #6bdfb0);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 8px #2b9e6a55;
+    }
+    .cyber-header i {
+      color: #6bdfb0;
+      font-size: 1.8rem;
+      filter: drop-shadow(0 0 6px #3ad68f);
+    }
+    /* === CARDS & GLASS === */
+    .card {
+      background: #131b26;
+      border-radius: 28px;
+      padding: 22px 18px;
+      margin-bottom: 28px;
+      border: 1px solid #26323f;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.7), inset 0 0 0 1px #2b3b4a;
+      backdrop-filter: blur(2px);
+      transition: border 0.2s;
+    }
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.2rem;
+      font-weight: 500;
+      margin-bottom: 18px;
+      color: #b9d0e0;
+      border-bottom: 1px dashed #2a3a48;
+      padding-bottom: 12px;
+    }
+    .card-title i {
+      color: #6bdfb0;
+      width: 28px;
+      font-size: 1.3rem;
+    }
+    /* === INPUTS & BUTTONS (neon touch) === */
+    .neo-input, .neo-select {
+      background: #0e161f;
+      border: 1px solid #2a3d4e;
+      border-radius: 18px;
+      padding: 14px 18px;
+      width: 100%;
+      color: #e3edf5;
+      font-size: 1rem;
+      outline: none;
+      transition: 0.2s;
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.6);
+    }
+    .neo-input:focus, .neo-select:focus {
+      border-color: #4cdb9a;
+      box-shadow: 0 0 12px #1bbc7a55, inset 0 2px 6px #0a1a12;
+    }
+    .neo-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236bdfb0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: left 16px center;
+      padding-left: 44px;
+    }
+    .btn-neon {
+      background: transparent;
+      border: 1px solid #3fbc84;
+      color: #b2f0d0;
+      padding: 14px 18px;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 1rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: 0.25s;
+      cursor: pointer;
+      background: #0e1f1a;
+      box-shadow: 0 0 6px #1d7a4f33;
+      width: 100%;
+      margin-top: 8px;
+    }
+    .btn-neon i {
+      color: #6bdfb0;
+    }
+    .btn-neon:hover {
+      background: #1c3a30;
+      border-color: #6bdfb0;
+      box-shadow: 0 0 18px #2bcb86;
+      transform: scale(1.01);
+    }
+    .btn-neon:active {
+      transform: scale(0.97);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #3b5b70;
+      color: #b0ccde;
+    }
+    .btn-outline:hover {
+      border-color: #6bdfb0;
+      background: #12262e;
+    }
+    .flex-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .flex-row .btn-neon {
+      flex: 1;
+      min-width: 100px;
+    }
+    .mt-2 { margin-top: 16px; }
+    .mb-1 { margin-bottom: 12px; }
+    .text-small { font-size: 0.85rem; opacity: 0.7; }
+    .code-area {
+      background: #0b121b;
+      border-radius: 18px;
+      padding: 14px;
+      border: 1px solid #23313e;
+      color: #c7dbe8;
+      font-family: 'Fira Code', monospace;
+      font-size: 0.9rem;
+      resize: vertical;
+      min-height: 100px;
+      width: 100%;
+    }
+    .code-area[readonly] {
+      background: #0d1722;
+      color: #b8cedb;
+    }
+    .copy-badge {
+      display: inline-block;
+      background: #1c2d3a;
+      padding: 6px 18px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      color: #9fc7db;
+      border: 1px solid #2e4457;
+      margin-top: 8px;
+    }
+    .copy-badge i {
+      margin-left: 6px;
+      color: #6bdfb0;
+    }
+    .glow-text {
+      color: #6bdfb0;
+      text-shadow: 0 0 6px #2bad74;
+    }
+    hr {
+      border: 0.5px solid #1f303e;
+      margin: 24px 0 10px;
+    }
+    /* === ADMIN SPECIAL === */
+    .admin-lock {
+      background: #0d1a1f;
+      border-radius: 30px;
+      padding: 16px;
+      border: 1px solid #2e4a55;
+    }
+    .admin-lock input {
+      background: #0b141c;
+      border: 1px solid #2f4a5a;
+      color: #dcebf5;
+    }
+    .hidden { display: none; }
+    .admin-panel {
+      background: #101e28;
+      border-radius: 24px;
+      padding: 20px 14px;
+      border: 1px solid #2a495a;
+    }
+  </style>
+</head>
+<body>
+<div class="app-wrapper" id="appRoot">
+
+  <!-- HEADER -->
+  <header class="cyber-header">
+    <h1><i class="fas fa-terminal" style="margin-left: 8px;"></i> dev<span style="color:#6bdfb0;">·</span>tools</h1>
+    <i class="fas fa-shield-halved"></i>
+  </header>
+
+  <!-- ========== DASHBOARD ========== -->
+  <!-- 1. PASSWORD GENERATOR -->
+  <section class="card" id="passwordGen">
+    <div class="card-title"><i class="fas fa-key"></i> مولد كلمات المرور</div>
+    <div class="flex-row">
+      <select id="pwdStrength" class="neo-select" style="flex:2;">
+        <option value="easy">سهل (8)</option>
+        <option value="medium" selected>متوسط (14)</option>
+        <option value="strong">قوي (24)</option>
+      </select>
+      <button class="btn-neon" id="genPwdBtn" style="flex:1; min-width:80px;"><i class="fas fa-rotate"></i> توليد</button>
+    </div>
+    <div class="flex-row mt-2">
+      <input type="text" id="pwdOutput" class="neo-input" readonly value="••••••••••••" style="flex:3; background:#0d1822;">
+      <button class="btn-neon btn-outline" id="copyPwdBtn" style="flex:0.8; min-width:70px;"><i class="fas fa-copy"></i> نسخ</button>
+    </div>
+    <div class="copy-badge"><i class="fas fa-circle-check"></i> انقر توليد لتجديد</div>
+  </section>
+
+  <!-- 2. CODE ENCRYPTER (URL GENERATOR) -->
+  <section class="card" id="codeEncrypter">
+    <div class="card-title"><i class="fas fa-lock"></i> تشفير الكود · رابط</div>
+    <textarea id="codeInput" class="code-area" placeholder="ألصق كود HTML / JS هنا …">console.log("مرحباً أيها المبرمج");</textarea>
+    <div class="flex-row mt-2">
+      <button class="btn-neon" id="encryptBtn"><i class="fas fa-link"></i> تشفير وإنشاء رابط</button>
+      <button class="btn-neon btn-outline" id="copyLinkBtn"><i class="fas fa-copy"></i> نسخ الرابط</button>
+    </div>
+    <div id="generatedLinkBox" class="mt-2" style="background:#0b141e; border-radius:20px; padding:10px 14px; border:1px solid #1b3342; word-break:break-all; font-size:0.85rem;">
+      <span id="generatedLinkDisplay" style="color:#81b9d4;">الرابط سيظهر هنا</span>
+    </div>
+  </section>
+
+  <!-- ========== ADMIN PANEL (protected) ========== -->
+  <section class="card" id="adminSection" style="border-color:#2d4d4a;">
+    <div class="card-title"><i class="fas fa-user-gear"></i> لوحة التحكم · محلية</div>
+    <!-- lock / unlock -->
+    <div id="adminLock" class="admin-lock">
+      <div class="flex-row">
+        <input type="password" id="adminPassInput" class="neo-input" placeholder="كلمة المرور" style="flex:2;">
+        <button class="btn-neon" id="unlockAdminBtn" style="flex:1;"><i class="fas fa-unlock"></i> دخول</button>
+      </div>
+      <div id="adminError" class="text-small" style="color:#e47272; margin-top:6px;"></div>
+    </div>
+
+    <!-- admin panel (hidden by default) -->
+    <div id="adminPanel" class="admin-panel hidden">
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+        <input type="text" id="newsTitleInput" class="neo-input" placeholder="عنوان الخبر" style="flex:2; min-width:140px;">
+        <input type="text" id="newsLinkInput" class="neo-input" placeholder="رابط الملف (اختياري)" style="flex:2; min-width:140px;">
+      </div>
+      <textarea id="newsDescInput" class="code-area" placeholder="نص الخبر …" style="min-height:70px;"></textarea>
+      <button class="btn-neon" id="generateNewsHTMLBtn" style="margin-top:16px;"><i class="fas fa-code"></i> توليد كود HTML جاهز</button>
+      <div id="generatedHtmlOutput" class="mt-2" style="background:#0b141e; border-radius:18px; padding:12px; border:1px solid #1b3342; font-size:0.8rem; white-space:pre-wrap; word-break:break-all; max-height:200px; overflow:auto; color:#b0cfdd;"></div>
+      <div class="copy-badge" id="copyHtmlBadge" style="cursor:pointer;"><i class="fas fa-copy"></i> نسخ الكود</div>
+      <div class="text-small" style="margin-top:6px; opacity:0.5;">⚠️ انسخ الكود وألصقه في ملف الأخبار يدوياً</div>
+    </div>
+  </section>
+
+  <!-- footer hint -->
+  <div style="margin-top:10px; font-size:0.7rem; opacity:0.4; text-align:center; border-top:1px solid #1d2b33; padding-top:22px;">
+    <i class="fas fa-dragon"></i> client-side · no db · view.html?code=...
+  </div>
+</div>
+
+<script>
+  (function() {
+    "use strict";
+
+    // ====================== DOM REFS ======================
+    const pwdStrength = document.getElementById('pwdStrength');
+    const genPwdBtn = document.getElementById('genPwdBtn');
+    const pwdOutput = document.getElementById('pwdOutput');
+    const copyPwdBtn = document.getElementById('copyPwdBtn');
+
+    const codeInput = document.getElementById('codeInput');
+    const encryptBtn = document.getElementById('encryptBtn');
+    const copyLinkBtn = document.getElementById('copyLinkBtn');
+    const generatedLinkDisplay = document.getElementById('generatedLinkDisplay');
+
+    // Admin
+    const adminPassInput = document.getElementById('adminPassInput');
+    const unlockAdminBtn = document.getElementById('unlockAdminBtn');
+    const adminError = document.getElementById('adminError');
+    const adminLock = document.getElementById('adminLock');
+    const adminPanel = document.getElementById('adminPanel');
+    const newsTitleInput = document.getElementById('newsTitleInput');
+    const newsLinkInput = document.getElementById('newsLinkInput');
+    const newsDescInput = document.getElementById('newsDescInput');
+    const generateNewsHTMLBtn = document.getElementById('generateNewsHTMLBtn');
+    const generatedHtmlOutput = document.getElementById('generatedHtmlOutput');
+    const copyHtmlBadge = document.getElementById('copyHtmlBadge');
+
+    // ====================== PASSWORD GENERATOR ======================
+    function generatePassword(length) {
+      const lower = 'abcdefghijklmnopqrstuvwxyz';
+      const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      const digits = '0123456789';
+      const special = '!@#$%^&*()_+-=<>?/[]{}|';
+      let chars = lower + upper + digits;
+      if (length >= 12) chars += special;
+      if (length >= 20) chars += '~`;:,.';
+      let pwd = '';
+      for (let i = 0; i < length; i++) {
+        pwd += chars.charAt(Math.floor(Math.random() * chars.length));
+      }
+      return pwd;
+    }
+
+    function getLengthFromStrength(level) {
+      if (level === 'easy') return 8;
+      if (level === 'medium') return 14;
+      return 24;
+    }
+
+    function updatePassword() {
+      const level = pwdStrength.value;
+      const len = getLengthFromStrength(level);
+      pwdOutput.value = generatePassword(len);
+    }
+
+    genPwdBtn.addEventListener('click', updatePassword);
+    // initial
+    updatePassword();
+
+    copyPwdBtn.addEventListener('click', function() {
+      if (pwdOutput.value) {
+        navigator.clipboard.writeText(pwdOutput.value).then(() => {
+          const orig = copyPwdBtn.innerHTML;
+          copyPwdBtn.innerHTML = '<i class="fas fa-check"></i> تم';
+          setTimeout(() => copyPwdBtn.innerHTML = orig, 1600);
+        }).catch(() => {
+          alert('انسخ النص يدوياً');
+        });
+      }
+    });
+
+    // ====================== CODE ENCRYPTER (Base64 + URL param) ======================
+    function encodeCodeToBase64(code) {
+      return btoa(unescape(encodeURIComponent(code))); // handle utf8
+    }
+
+    function buildViewLink(encoded) {
+      const base = window.location.origin + window.location.pathname.replace(/\/[^/]*$/, '/') + 'view.html';
+      return base + '?code=' + encodeURIComponent(encoded);
+    }
+
+    function encryptAndGenerateLink() {
+      const rawCode = codeInput.value;
+      if (!rawCode.trim()) {
+        generatedLinkDisplay.textContent = '⚠️ الرجاء إدخال الكود';
+        return;
+      }
+      const encoded = encodeCodeToBase64(rawCode);
+      const link = buildViewLink(encoded);
+      generatedLinkDisplay.textContent = link;
+      // store link for copy
+      generatedLinkDisplay.dataset.link = link;
+    }
+
+    encryptBtn.addEventListener('click', encryptAndGenerateLink);
+
+    copyLinkBtn.addEventListener('click', function() {
+      const link = generatedLinkDisplay.dataset.link || generatedLinkDisplay.textContent;
+      if (link && link.startsWith('http')) {
+        navigator.clipboard.writeText(link).then(() => {
+          const orig = copyLinkBtn.innerHTML;
+          copyLinkBtn.innerHTML = '<i class="fas fa-check"></i> تم';
+          setTimeout(() => copyLinkBtn.innerHTML = orig, 1600);
+        }).catch(() => {
+          alert('انسخ الرابط يدوياً');
+        });
+      } else {
+        alert('أنشئ رابطاً أولاً');
+      }
+    });
+
+    // ====================== ADMIN (password: Demon123) ======================
+    const ADMIN_PASSWORD = 'Demon123';
+
+    function unlockAdmin() {
+      const pass = adminPassInput.value.trim();
+      if (pass === ADMIN_PASSWORD) {
+        adminLock.classList.add('hidden');
+        adminPanel.classList.remove('hidden');
+        adminError.textContent = '';
+        adminPassInput.value = '';
+      } else {
+        adminError.textContent = '❌ كلمة مرور خاطئة';
+        adminPassInput.value = '';
+        adminPassInput.focus();
+      }
+    }
+
+    unlockAdminBtn.addEventListener('click', unlockAdmin);
+    adminPassInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') unlockAdmin(); });
+
+    // ===== generate HTML snippet for news =====
+    function generateNewsHTML() {
+      const title = newsTitleInput.value.trim() || 'خبر جديد';
+      const link = newsLinkInput.value.trim() || '';
+      const desc = newsDescInput.value.trim() || 'وصف الخبر …';
+      let html = `<div style="background:#111e26; border-radius:20px; padding:16px; margin:12px 0; border:1px solid #2c4d5a;">\n`;
+      html += `  <h3 style="color:#b2e6cf; margin:0 0 6px;">${title}</h3>\n`;
+      if (link) {
+        html += `  <div><a href="${link}" target="_blank" style="color:#6bdfb0;">${link}</a></div>\n`;
+      }
+      html += `  <p style="color:#b8d1e0; margin:8px 0 0;">${desc}</p>\n`;
+      html += `</div>`;
+      generatedHtmlOutput.textContent = html;
+    }
+
+    generateNewsHTMLBtn.addEventListener('click', generateNewsHTML);
+
+    // copy HTML snippet
+    copyHtmlBadge.addEventListener('click', function() {
+      const html = generatedHtmlOutput.textContent;
+      if (html) {
+        navigator.clipboard.writeText(html).then(() => {
+          const orig = copyHtmlBadge.innerHTML;
+          copyHtmlBadge.innerHTML = '<i class="fas fa-check"></i> نسخ!';
+          setTimeout(() => copyHtmlBadge.innerHTML = orig, 1400);
+        }).catch(() => {
+          alert('انسخ الكود يدوياً');
+        });
+      } else {
+        alert('أنشئ كود HTML أولاً');
+      }
+    });
+
+    // ====================== small demo: if URL has ?code on index? just for testing ======================
+    // (view.html will handle real decoding)
+
+    // extra: if admin locked, reset on error
+    console.log('Dev Tools · local · admin pass: Demon123');
+  })();
+</script>
+</body>
+</html>

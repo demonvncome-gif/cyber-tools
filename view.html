@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عرض الكود · Dev Tools</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Fira Code', monospace;
+        }
+        body {
+            background: #0b0e14;
+            color: #d0d9e6;
+            min-height: 100vh;
+            padding: 30px 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 620px;
+            width: 100%;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #1f2a36;
+            margin-bottom: 28px;
+        }
+        .header h1 {
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, #a3f0bf, #6bdfb0);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .card {
+            background: #131b26;
+            border-radius: 28px;
+            padding: 24px 20px;
+            border: 1px solid #26323f;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.7);
+        }
+        .code-display {
+            background: #0b121b;
+            border-radius: 18px;
+            padding: 18px;
+            border: 1px solid #23313e;
+            color: #c7dbe8;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.9rem;
+            min-height: 200px;
+            width: 100%;
+            resize: vertical;
+            white-space: pre-wrap;
+            word-break: break-all;
+            line-height: 1.6;
+        }
+        .code-display:focus {
+            outline: none;
+            border-color: #4cdb9a;
+        }
+        .btn-neon {
+            background: transparent;
+            border: 1px solid #3fbc84;
+            color: #b2f0d0;
+            padding: 14px 24px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: 0.25s;
+            cursor: pointer;
+            background: #0e1f1a;
+            width: 100%;
+            margin-top: 16px;
+        }
+        .btn-neon:hover {
+            background: #1c3a30;
+            border-color: #6bdfb0;
+            box-shadow: 0 0 18px #2bcb86;
+        }
+        .error-box {
+            background: #1f1616;
+            border: 1px solid #b34a4a;
+            border-radius: 16px;
+            padding: 20px;
+            color: #e6a0a0;
+            text-align: center;
+        }
+        .copy-badge {
+            display: inline-block;
+            background: #1c2d3a;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            color: #9fc7db;
+            border: 1px solid #2e4457;
+            margin-top: 12px;
+            cursor: pointer;
+        }
+        .copy-badge:hover {
+            border-color: #6bdfb0;
+        }
+        .mt-2 { margin-top: 16px; }
+        .glow { color: #6bdfb0; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1><i class="fas fa-code"></i> view · code</h1>
+        <i class="fas fa-shield-halved" style="color:#6bdfb0;"></i>
+    </div>
+
+    <div class="card" id="viewCard">
+        <div id="contentArea">
+            <!-- سيتم عرض الكود هنا أو رسالة خطأ -->
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        "use strict";
+
+        const contentArea = document.getElementById('contentArea');
+
+        // ===== فك تشفير Base64 =====
+        function decodeBase64(encoded) {
+            try {
+                // إزالة أي مسافات أو أحرف غير مرغوب فيها
+                const clean = encoded.replace(/\s/g, '');
+                const decoded = atob(clean);
+                // فك ترميز UTF-8
+                return decodeURIComponent(escape(decoded));
+            } catch (e) {
+                return null;
+            }
+        }
+
+        // ===== قراءة المعامل من URL =====
+        function getParameterByName(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        // ===== العرض =====
+        function renderCode() {
+            const encodedCode = getParameterByName('code');
+
+            if (!encodedCode) {
+                contentArea.innerHTML = `
+                    <div class="error-box">
+                        <i class="fas fa-triangle-exclamation" style="font-size:2rem; margin-bottom:12px; display:block;"></i>
+                        <h3>لا يوجد كود لعرضه</h3>
+                        <p style="margin-top:10px; opacity:0.7;">تأكد من الرابط: view.html?code=XXXXX</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const decoded = decodeBase64(encodedCode);
+
+            if (decoded === null || decoded === '') {
+                contentArea.innerHTML = `
+                    <div class="error-box">
+                        <i class="fas fa-bug" style="font-size:2rem; margin-bottom:12px; display:block;"></i>
+                        <h3>⚠️ فشل فك التشفير</h3>
+                        <p style="margin-top:10px; opacity:0.7;">الرابط تالف أو غير صالح</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // عرض الكود مع زر نسخ
+            contentArea.innerHTML = `
+                <div style="margin-bottom:12px; display:flex; justify-content:space-between; align-items:center;">
+                    <span style="color:#8ab8d0;"><i class="fas fa-lock-open"></i> الكود الأصلي</span>
+                    <span style="font-size:0.7rem; opacity:0.5;">read-only</span>
+                </div>
+                <textarea id="codeDisplay" class="code-display" readonly>${decoded}</textarea>
+                <button class="btn-neon" id="copyDecodedBtn"><i class="fas fa-copy"></i> نسخ الكود</button>
+                <div class="copy-badge" id="copyBadge"><i class="fas fa-circle-check"></i> انقر للنسخ</div>
+            `;
+
+            // إضافة حدث النسخ
+            const copyBtn = document.getElementById('copyDecodedBtn');
+            const copyBadge = document.getElementById('copyBadge');
+            const codeDisplay = document.getElementById('codeDisplay');
+
+            function copyCode() {
+                if (!codeDisplay) return;
+                const code = codeDisplay.value;
+                if (!code) return;
+
+                navigator.clipboard.writeText(code).then(() => {
+                    const orig = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fas fa-check"></i> تم النسخ!';
+                    copyBadge.innerHTML = '<i class="fas fa-check-circle"></i> نسخ!';
+                    setTimeout(() => {
+                        copyBtn.innerHTML = orig;
+                        copyBadge.innerHTML = '<i class="fas fa-circle-check"></i> انقر للنسخ';
+                    }, 1800);
+                }).catch(() => {
+                    alert('انسخ الكود يدوياً (Ctrl+C)');
+                });
+            }
+
+            copyBtn.addEventListener('click', copyCode);
+            copyBadge.addEventListener('click', copyCode);
+        }
+
+        // ===== تنفيذ =====
+        renderCode();
+
+        console.log('✅ view.html جاهز لعرض الأكواد المشفرة');
+    })();
+</script>
+</body>
+</html>
